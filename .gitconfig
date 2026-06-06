@@ -1,0 +1,26 @@
+[user]
+	name = YOUR NAME
+	email = you@personal-email.com
+[init]
+	defaultBranch = main
+[push]
+	autoSetupRemote = true
+[pull]
+	rebase = true
+[fetch]
+	prune = true
+[core]
+	excludesfile = ~/.gitignore_global
+[rebase]
+	autostash = true
+[merge]
+	conflictstyle = zdiff3
+[diff]
+	algorithm = histogram
+[rerere]
+	enabled = true
+[branch]
+	sort = -committerdate
+# Work repos get the work identity automatically — adjust the path to your layout
+[includeIf "gitdir:~/Developer/company/"]
+	path = ~/.gitconfig-work

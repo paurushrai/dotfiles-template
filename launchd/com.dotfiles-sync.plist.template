@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dotfiles-sync</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__DOTFILES_DIR__/sync.sh</string>
+    </array>
+
+    <!-- Event-driven: brew changes + edits to tracked dotfiles.
+         Deliberately NOT watching the repo root — commits mutate .git/ and
+         would re-trigger the agent in a feedback loop. -->
+    <key>WatchPaths</key>
+    <array>
+        <string>/opt/homebrew/Cellar</string>
+        <string>/opt/homebrew/Caskroom</string>
+        <string>__DOTFILES_DIR__/.gitconfig</string>
+        <string>__DOTFILES_DIR__/.gitconfig-work</string>
+        <string>__DOTFILES_DIR__/.gitignore_global</string>
+        <string>__DOTFILES_DIR__/.zshrc</string>
+        <string>__DOTFILES_DIR__/.zprofile</string>
+        <string>__DOTFILES_DIR__/.Brewfile</string>
+        <string>__DOTFILES_DIR__/README.md</string>
+        <string>__DOTFILES_DIR__/install.sh</string>
+        <string>__DOTFILES_DIR__/sync.sh</string>
+        <string>__DOTFILES_DIR__/launchd</string>
+    </array>
+
+    <!-- Daily catch-all for anything the watches miss -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>12</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- Collapse rapid-fire events during multi-package installs -->
+    <key>ThrottleInterval</key>
+    <integer>60</integer>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/dotfiles-sync.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/dotfiles-sync.log</string>
+</dict>
+</plist>
