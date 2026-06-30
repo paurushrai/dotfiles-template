@@ -24,9 +24,12 @@
         <string>__DOTFILES_DIR__/.zshrc</string>
         <string>__DOTFILES_DIR__/.zprofile</string>
         <string>__DOTFILES_DIR__/.Brewfile</string>
+        <string>__DOTFILES_DIR__/.claude/CLAUDE.md</string>
+        <string>__DOTFILES_DIR__/.claude/settings.json</string>
         <string>__DOTFILES_DIR__/README.md</string>
         <string>__DOTFILES_DIR__/install.sh</string>
         <string>__DOTFILES_DIR__/sync.sh</string>
+        <string>__DOTFILES_DIR__/push.sh</string>
         <string>__DOTFILES_DIR__/launchd</string>
     </array>
 

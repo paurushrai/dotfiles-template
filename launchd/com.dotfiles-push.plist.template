@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dotfiles-push</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__DOTFILES_DIR__/push.sh</string>
+    </array>
+
+    <!-- Push committed dotfiles once an hour. Decoupled from the commit agent
+         (com.dotfiles-sync) so a ~1h review window sits between local commit and
+         remote push. No-op when there's nothing to push. -->
+    <key>StartInterval</key>
+    <integer>3600</integer>
+
+    <!-- No RunAtLoad: first push happens one interval after load, preserving the
+         review window rather than shipping pending commits the moment it loads. -->
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/dotfiles-push.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/dotfiles-push.log</string>
+</dict>
+</plist>

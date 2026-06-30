@@ -1,2 +1,4 @@
 [user]
     email = you@work-email.com
+	# Work commit-signing key (optional) — install/signing-keys.sh generates it.
+	# signingkey = ~/.ssh/id_ed25519_signing_work.pub

@@ -1,2 +1,5 @@
 .DS_Store
 *.swp
+
+# Machine-local Claude Code settings — never version these (may hold tokens/paths)
+**/.claude/settings.local.json

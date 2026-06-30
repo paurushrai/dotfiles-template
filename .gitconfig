@@ -1,6 +1,9 @@
 [user]
 	name = YOUR NAME
 	email = you@personal-email.com
+	# Commit signing (optional). Run install/signing-keys.sh to generate a key,
+	# then uncomment this line + the [gpg]/[commit]/[tag] blocks below.
+	# signingkey = ~/.ssh/id_ed25519_signing.pub
 [init]
 	defaultBranch = main
 [push]
@@ -24,3 +27,42 @@
 # Work repos get the work identity automatically — adjust the path to your layout
 [includeIf "gitdir:~/Developer/company/"]
 	path = ~/.gitconfig-work
+# Use the GitHub CLI as the credential helper (no PATs in plaintext).
+# The empty `helper =` first clears any inherited helper, then sets gh.
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+# Require SSH commit signing (optional). Run install/signing-keys.sh first, then
+# uncomment all four blocks below + user.signingkey above.
+# [gpg]
+# 	format = ssh
+# [commit]
+# 	gpgsign = true
+# [tag]
+# 	gpgsign = true
+# [gpg "ssh"]
+# 	allowedSignersFile = ~/.ssh/allowed_signers
+[alias]
+	st = status -sb
+	co = checkout
+	sw = switch
+	br = branch
+	cm = commit -m
+	amend = commit --amend --no-edit
+	lg = log --oneline --graph --decorate -20
+	last = log -1 HEAD --stat
+	d = diff
+	ds = diff --staged
+	unstage = restore --staged
+	undo = reset --soft HEAD~1
+	wip = !git add -A && git commit -m \"wip: checkpoint\"
+	pf = push --force-with-lease
+	fixup = commit --fixup
+	ri = rebase -i --autosquash
+	cleanup = !git branch --merged | grep -vE \"^\\*|main|master\" | xargs git branch -d
+	root = rev-parse --show-toplevel
+	aliases = config --get-regexp ^alias
+	whoami = !echo \"$(git config user.name) <$(git config user.email)>\"

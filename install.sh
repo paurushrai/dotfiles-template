@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Symlink dotfiles from this repo into $HOME and install the auto-sync agent.
+# Symlink dotfiles from this repo into $HOME and install the launchd agents.
 # Idempotent: existing correct symlinks are skipped; real files are backed up first.
 #
 # Usage:
-#   ./install.sh              # symlinks + auto-sync launchd agent
-#   SKIP_AGENT=1 ./install.sh # symlinks only (no background agent)
+#   ./install.sh              # symlinks + sync/push launchd agents
+#   SKIP_AGENT=1 ./install.sh # symlinks only (no background agents)
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,6 +17,9 @@ FILES=(
   .zshrc
   .zprofile
   .Brewfile
+  .claude/CLAUDE.md
+  .claude/settings.json
+  .claude/skills
 )
 
 for f in "${FILES[@]}"; do
@@ -25,6 +28,12 @@ for f in "${FILES[@]}"; do
 
   if [[ ! -e "$src" ]]; then
     echo "skip   $f (not in repo)"
+    continue
+  fi
+
+  # Never symlink an empty skills dir over an existing ~/.claude/skills.
+  if [[ "$f" == ".claude/skills" && -d "$src" && -z "$(ls -A "$src" 2>/dev/null)" ]]; then
+    echo "skip   $f (empty — add skills to version them)"
     continue
   fi
 
@@ -44,19 +53,22 @@ for f in "${FILES[@]}"; do
   echo "link   $f"
 done
 
-# Install + start the auto-sync launchd agent.
-# The plist is GENERATED from the template (launchd can't expand $HOME) and
+# Install + start the launchd agents (sync = commit, push = ship).
+# Each plist is GENERATED from its template (launchd can't expand $HOME) and
 # COPIED into place — launchd is unreliable with symlinked plists on modern macOS.
 if [[ "${SKIP_AGENT:-0}" != "1" ]]; then
-  LABEL="com.dotfiles-sync"
-  PLIST_DST="$HOME/Library/LaunchAgents/$LABEL.plist"
   mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-  sed -e "s|__DOTFILES_DIR__|$DOTFILES_DIR|g" \
-      -e "s|__HOME__|$HOME|g" \
-      "$DOTFILES_DIR/launchd/$LABEL.plist.template" > "$PLIST_DST"
-  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-  launchctl bootstrap "gui/$(id -u)" "$PLIST_DST"
-  echo "agent  $LABEL (auto-commits brew/dotfile changes)"
+  for tmpl in "$DOTFILES_DIR"/launchd/*.plist.template; do
+    [[ -e "$tmpl" ]] || continue
+    label="$(basename "$tmpl" .plist.template)"
+    plist_dst="$HOME/Library/LaunchAgents/$label.plist"
+    sed -e "s|__DOTFILES_DIR__|$DOTFILES_DIR|g" \
+        -e "s|__HOME__|$HOME|g" \
+        "$tmpl" > "$plist_dst"
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "$plist_dst"
+    echo "agent  $label"
+  done
 else
   echo "agent  skipped (SKIP_AGENT=1)"
 fi
